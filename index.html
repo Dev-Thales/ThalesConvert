@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0EA5E9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ThalesConvert" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>ThalesConvert — Conversor Ilimitado de Arquivos e Imagens</title>
   <style>
     :root {
@@ -103,6 +110,13 @@
       color: var(--text-muted);
     }
 
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .privacy-badge {
       display: inline-flex;
       align-items: center;
@@ -115,6 +129,27 @@
       font-size: 0.8rem;
       font-weight: 600;
       white-space: nowrap;
+    }
+
+    .btn-install {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.25);
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-install:hover {
+      background-color: var(--primary-hover);
     }
 
     /* Main Container */
@@ -695,11 +730,21 @@
           <div class="brand-subtitle">Conversor ilimitado em lote — Imagens, Dados e Documentos</div>
         </div>
       </div>
-      <div class="privacy-badge">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        </svg>
-        100% Local no Navegador
+      <div class="header-right">
+        <button type="button" id="btnInstallApp" class="btn-install">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Instalar App
+        </button>
+        <div class="privacy-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          100% Local &amp; Offline
+        </div>
       </div>
     </div>
   </header>
@@ -882,6 +927,41 @@
     (function () {
       "use strict";
 
+      // PWA Service Worker & Install Prompt
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      const btnInstallApp = document.getElementById("btnInstallApp");
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (btnInstallApp) {
+          btnInstallApp.style.display = "inline-flex";
+        }
+      });
+
+      if (btnInstallApp) {
+        btnInstallApp.addEventListener("click", async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          btnInstallApp.style.display = "none";
+        });
+      }
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        if (btnInstallApp) {
+          btnInstallApp.style.display = "none";
+        }
+      });
+
       // State
       const queue = [];
       let mergedPdfBlob = null;
@@ -997,7 +1077,7 @@
             size: file.size,
             category: category,
             targetFormat: targetFormat,
-            status: "pending", // pending | processing | done | error
+            status: "pending",
             errorMsg: "",
             outputBlob: null,
             outputName: ""
@@ -1261,7 +1341,6 @@
         });
       }
 
-      // Binary 24-bit BMP encoder
       function encodeBmpFromCanvas(canvas) {
         const ctx = canvas.getContext("2d");
         const w = canvas.width;
@@ -1276,34 +1355,30 @@
         const view = new DataView(buffer);
         const bytes = new Uint8Array(buffer);
 
-        // BITMAPFILEHEADER (14 bytes)
-        view.setUint8(0, 0x42); // 'B'
-        view.setUint8(1, 0x4D); // 'M'
+        view.setUint8(0, 0x42);
+        view.setUint8(1, 0x4D);
         view.setUint32(2, fileSize, true);
         view.setUint32(6, 0, true);
         view.setUint32(10, 54, true);
 
-        // BITMAPINFOHEADER (40 bytes)
         view.setUint32(14, 40, true);
         view.setInt32(18, w, true);
-        view.setInt32(22, h, true); // positive = bottom-up
-        view.setUint16(26, 1, true); // planes
-        view.setUint16(28, 24, true); // 24-bit RGB
-        view.setUint32(30, 0, true); // BI_RGB
+        view.setInt32(22, h, true);
+        view.setUint16(26, 1, true);
+        view.setUint16(28, 24, true);
+        view.setUint32(30, 0, true);
         view.setUint32(34, pixelArraySize, true);
         view.setInt32(38, 2835, true);
         view.setInt32(42, 2835, true);
         view.setUint32(46, 0, true);
         view.setUint32(50, 0, true);
 
-        // Pixel rows (bottom-to-top, BGR order)
         let offset = 54;
         for (let y = h - 1; y >= 0; y--) {
           const rowStart = offset;
           for (let x = 0; x < w; x++) {
             const idx = (y * w + x) * 4;
             const alpha = imgData[idx + 3] / 255;
-            // Blend alpha over white background
             const r = Math.round(imgData[idx] * alpha + 255 * (1 - alpha));
             const g = Math.round(imgData[idx + 1] * alpha + 255 * (1 - alpha));
             const b = Math.round(imgData[idx + 2] * alpha + 255 * (1 - alpha));
@@ -1317,7 +1392,6 @@
         return new Blob([buffer], { type: "image/bmp" });
       }
 
-      // Binary ICO encoder (ICONDIR + ICONDIRENTRY + embedded PNG)
       async function encodeIcoFromImage(img) {
         const maxDim = 256;
         let w = img.naturalWidth || img.width || 64;
@@ -1335,26 +1409,24 @@
         const pngBlob = await canvasToBlob(canvas, "image/png", 1);
         const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
 
-        const headerSize = 6 + 16; // ICONDIR (6) + 1 ICONDIRENTRY (16)
+        const headerSize = 6 + 16;
         const totalSize = headerSize + pngBytes.length;
         const buffer = new ArrayBuffer(totalSize);
         const view = new DataView(buffer);
         const out = new Uint8Array(buffer);
 
-        // ICONDIR
-        view.setUint16(0, 0, true); // Reserved
-        view.setUint16(2, 1, true); // Type 1 = ICO
-        view.setUint16(4, 1, true); // Image count = 1
+        view.setUint16(0, 0, true);
+        view.setUint16(2, 1, true);
+        view.setUint16(4, 1, true);
 
-        // ICONDIRENTRY
         view.setUint8(6, w >= 256 ? 0 : w);
         view.setUint8(7, h >= 256 ? 0 : h);
-        view.setUint8(8, 0); // Color palette
-        view.setUint8(9, 0); // Reserved
-        view.setUint16(10, 1, true); // Color planes
-        view.setUint16(12, 32, true); // Bits per pixel
-        view.setUint32(14, pngBytes.length, true); // Size of image data
-        view.setUint32(18, headerSize, true); // Offset of image data
+        view.setUint8(8, 0);
+        view.setUint8(9, 0);
+        view.setUint16(10, 1, true);
+        view.setUint16(12, 32, true);
+        view.setUint32(14, pngBytes.length, true);
+        view.setUint32(18, headerSize, true);
 
         out.set(pngBytes, headerSize);
         return new Blob([buffer], { type: "image/x-icon" });
@@ -1415,39 +1487,25 @@
       function markdownToHtml(md) {
         let html = escapeHtml(md);
 
-        // Fenced code blocks
         html = html.replace(/```([\s\S]*?)```/g, (_, code) => `<pre><code>${code.trim()}</code></pre>`);
-
-        // Headings
         html = html.replace(/^######\s+(.*)$/gm, "<h6>$1</h6>");
         html = html.replace(/^#####\s+(.*)$/gm, "<h5>$1</h5>");
         html = html.replace(/^####\s+(.*)$/gm, "<h4>$1</h4>");
         html = html.replace(/^###\s+(.*)$/gm, "<h3>$1</h3>");
         html = html.replace(/^##\s+(.*)$/gm, "<h2>$1</h2>");
         html = html.replace(/^#\s+(.*)$/gm, "<h1>$1</h1>");
-
-        // Horizontal rule
         html = html.replace(/^---$/gm, "<hr />");
-
-        // Blockquotes
         html = html.replace(/^&gt;\s+(.*)$/gm, "<blockquote>$1</blockquote>");
-
-        // Bold & Italic & Inline Code
         html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
         html = html.replace(/\*(.+?)\*/g, "<em>$1</em>");
         html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-
-        // Links
         html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
-
-        // Unordered list items
         html = html.replace(/^[-*]\s+(.*)$/gm, "<li>$1</li>");
         html = html.replace(/(<li>.*<\/li>
 ?)+/g, (match) => `<ul>
 ${match}</ul>
 `);
 
-        // Paragraphs
         const lines = html.split(/
 {2,}/).map(block => {
           const trimmed = block.trim();
@@ -1633,7 +1691,6 @@ ${trs}
         let records = null;
         let plainText = "";
 
-        // 1. Read input
         if (src === "xlsx" || src === "xls") {
           if (typeof window.XLSX === "undefined") {
             throw new Error("Biblioteca SheetJS ausente em ./libs/xlsx.full.min.js");
@@ -1655,14 +1712,12 @@ ${trs}
           }
         }
 
-        // If text-based source without tabular records, create line-based records when needed
         if (!records) {
           const lines = plainText.split(/?
 /).filter(l => l.trim().length > 0);
           records = lines.map((line, idx) => ({ linha: idx + 1, conteudo: line }));
         }
 
-        // 2. Write output
         if (dst === "json") {
           const out = JSON.stringify(records, null, 2);
           return new Blob([out], { type: "application/json;charset=utf-8" });
@@ -1773,7 +1828,6 @@ ${trs}
           progressPercent.textContent = `${Math.round((completed / queue.length) * 100)}%`;
           progressFill.style.width = `${Math.round((completed / queue.length) * 100)}%`;
 
-          // Yield to UI thread so progress bar updates smoothly
           await new Promise(r => setTimeout(r, 15));
 
           try {
@@ -1801,7 +1855,6 @@ ${trs}
           renderQueue();
         }
 
-        // Build unified PDF if enabled and images were processed
         if (shouldMergeImages && imagesForMergedPdf.length > 0) {
           try {
             if (typeof window.jspdf === "undefined") {
