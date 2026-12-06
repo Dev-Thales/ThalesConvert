@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="theme-color" content="#0EA5E9" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ThalesConvert" />
@@ -56,7 +57,7 @@
       flex-direction: column;
     }
 
-    /* Accessible visually-hidden file input (never display:none so mobile/WebView always allows opening) */
+    /* Accessible visually-hidden file input */
     .sr-file-input {
       position: fixed;
       top: -100px;
@@ -247,7 +248,7 @@
       padding: 22px;
     }
 
-    /* Upload Zone as native <label for="fileInput"> */
+    /* Upload Zone */
     .dropzone {
       border: 2px dashed var(--border-strong);
       border-radius: var(--radius-lg);
@@ -794,7 +795,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">Thales<span>Convert</span> <span class="version-tag">v3.0</span></div>
+          <div class="brand-title">Thales<span>Convert</span> <span class="version-tag">v3.1</span></div>
           <div class="brand-subtitle">Conversor ilimitado em lote — Imagens, Dados e Documentos</div>
         </div>
       </div>
@@ -995,7 +996,7 @@
   </main>
 
   <footer>
-    <strong>ThalesConvert v3.0</strong> — Conversão rápida, privada e ilimitada direto no seu navegador.
+    <strong>ThalesConvert v3.1</strong> — Conversão rápida, privada e ilimitada direto no seu navegador.
   </footer>
 
   <!-- Local Libraries (No external CDNs) -->
@@ -1683,32 +1684,16 @@
         html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
         html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
         html = html.replace(/^[-*]\s+(.*)$/gm, "<li>$1</li>");
-        html = html.replace(/(<li>.*<\/li>
-?)+/g, (match) => `<ul>
-${match}</ul>
-`);
+        html = html.replace(/(<li>.*<\/li>\n?)+/g, (match) => `<ul>\n${match}</ul>\n`);
 
-        const lines = html.split(/
-{2,}/).map(block => {
+        const lines = html.split(/\n{2,}/).map(block => {
           const trimmed = block.trim();
           if (!trimmed) return "";
           if (/^<(h[1-6]|ul|ol|pre|blockquote|hr|table)/.test(trimmed)) return trimmed;
-          return `<p>${trimmed.replace(/
-/g, "<br />")}</p>`;
+          return `<p>${trimmed.replace(/\n/g, "<br />")}</p>`;
         });
 
-        return `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8" />
-<title>Documento Convertido</title>
-<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;color:#0f172a}pre,code{background:#f1f5f9;padding:2px 6px;border-radius:4px}pre{padding:12px;overflow-x:auto}blockquote{border-left:4px solid #0ea5e9;padding-left:12px;color:#475569}</style>
-</head>
-<body>
-${lines.join("
-")}
-</body>
-</html>`;
+        return `<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="UTF-8" />\n<title>Documento Convertido</title>\n<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;color:#0f172a}pre,code{background:#f1f5f9;padding:2px 6px;border-radius:4px}pre{padding:12px;overflow-x:auto}blockquote{border-left:4px solid #0ea5e9;padding-left:12px;color:#475569}</style>\n</head>\n<body>\n${lines.join("\n")}\n</body>\n</html>`;
       }
 
       function stripHtmlTags(html) {
@@ -1718,8 +1703,7 @@ ${lines.join("
       }
 
       function parseCsv(text) {
-        const lines = text.split(/?
-/).filter(l => l.trim().length > 0);
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
         if (lines.length === 0) return [];
         const delimiter = lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
         const rows = lines.map(line => {
@@ -1761,14 +1745,12 @@ ${lines.join("
         const headers = Array.from(new Set(records.flatMap(r => Object.keys(r))));
         const escapeCsvCell = (val) => {
           const s = val === null || val === undefined ? "" : String(val);
-          if (/[",;
-]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+          if (/[",;\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
           return s;
         };
         const headerLine = headers.map(escapeCsvCell).join(",");
         const bodyLines = records.map(row => headers.map(h => escapeCsvCell(row[h])).join(","));
-        return [headerLine, ...bodyLines].join("
-");
+        return [headerLine, ...bodyLines].join("\n");
       }
 
       function parseXmlToRecords(xmlText) {
@@ -1797,17 +1779,10 @@ ${lines.join("
           const fields = Object.entries(row).map(([k, v]) => {
             const safeTag = k.replace(/[^a-zA-Z0-9_-]/g, "_") || "campo";
             return `    <${safeTag}>${escapeHtml(v)}</${safeTag}>`;
-          }).join("
-");
-          return `  <item>
-${fields}
-  </item>`;
-        }).join("
-");
-        return `<?xml version="1.0" encoding="UTF-8"?>
-<dados>
-${itemsXml}
-</dados>`;
+          }).join("\n");
+          return `  <item>\n${fields}\n  </item>`;
+        }).join("\n");
+        return `<?xml version="1.0" encoding="UTF-8"?>\n<dados>\n${itemsXml}\n</dados>`;
       }
 
       function recordsToHtmlTable(records) {
@@ -1819,24 +1794,8 @@ ${itemsXml}
         const trs = records.map(r => {
           const tds = headers.map(h => `<td>${escapeHtml(r[h] ?? "")}</td>`).join("");
           return `<tr>${tds}</tr>`;
-        }).join("
-");
-        return `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8" />
-<title>Tabela Exportada</title>
-<style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bae6fd;padding:8px 12px;text-align:left}th{background:#e0f2fe;color:#0284c7}</style>
-</head>
-<body>
-<table>
-<thead><tr>${ths}</tr></thead>
-<tbody>
-${trs}
-</tbody>
-</table>
-</body>
-</html>`;
+        }).join("\n");
+        return `<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="UTF-8" />\n<title>Tabela Exportada</title>\n<style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bae6fd;padding:8px 12px;text-align:left}th{background:#e0f2fe;color:#0284c7}</style>\n</head>\n<body>\n<table>\n<thead><tr>${ths}</tr></thead>\n<tbody>\n${trs}\n</tbody>\n</table>\n</body>\n</html>`;
       }
 
       function textToPdfBlob(text) {
@@ -1895,8 +1854,7 @@ ${trs}
         }
 
         if (!records) {
-          const lines = plainText.split(/?
-/).filter(l => l.trim().length > 0);
+          const lines = plainText.split(/\r?\n/).filter(l => l.trim().length > 0);
           records = lines.map((line, idx) => ({ linha: idx + 1, conteudo: line }));
         }
 
@@ -1907,7 +1865,7 @@ ${trs}
 
         if (dst === "csv") {
           const out = toCsv(records);
-          return new Blob(["﻿" + out], { type: "text/csv;charset=utf-8" });
+          return new Blob(["\uFEFF" + out], { type: "text/csv;charset=utf-8" });
         }
 
         if (dst === "xlsx") {
@@ -1935,11 +1893,7 @@ ${trs}
           if (["json", "csv", "xlsx", "xls", "xml"].includes(src)) {
             return new Blob([recordsToHtmlTable(records)], { type: "text/html;charset=utf-8" });
           }
-          const wrapped = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head><meta charset="UTF-8"><title>${escapeHtml(item.baseName)}</title></head>
-<body><pre style="font-family:system-ui,sans-serif;white-space:pre-wrap;">${escapeHtml(plainText)}</pre></body>
-</html>`;
+          const wrapped = `<!DOCTYPE html>\n<html lang="pt-BR">\n<head><meta charset="UTF-8"><title>${escapeHtml(item.baseName)}</title></head>\n<body><pre style="font-family:system-ui,sans-serif;white-space:pre-wrap;">${escapeHtml(plainText)}</pre></body>\n</html>`;
           return new Blob([wrapped], { type: "text/html;charset=utf-8" });
         }
 
@@ -1948,9 +1902,8 @@ ${trs}
             const headers = Array.from(new Set(records.flatMap(r => Object.keys(r))));
             const headRow = "| " + headers.join(" | ") + " |";
             const sepRow = "| " + headers.map(() => "---").join(" | ") + " |";
-            const bodyRows = records.map(r => "| " + headers.map(h => String(r[h] ?? "").replace(/\|/g, "\|")).join(" | ") + " |");
-            return new Blob([[headRow, sepRow, ...bodyRows].join("
-")], { type: "text/markdown;charset=utf-8" });
+            const bodyRows = records.map(r => "| " + headers.map(h => String(r[h] ?? "").replace(/\|/g, "\\|")).join(" | ") + " |");
+            return new Blob([[headRow, sepRow, ...bodyRows].join("\n")], { type: "text/markdown;charset=utf-8" });
           }
           const mdText = (src === "html" || src === "htm") ? stripHtmlTags(plainText) : plainText;
           return new Blob([mdText], { type: "text/markdown;charset=utf-8" });
