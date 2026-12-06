@@ -203,8 +203,10 @@
       padding: 22px;
     }
 
-    /* Upload Zone */
+    /* Upload Zone with native transparent file input overlay */
     .dropzone {
+      position: relative;
+      overflow: hidden;
       border: 2px dashed var(--border-strong);
       border-radius: var(--radius-lg);
       background: linear-gradient(180deg, #FFFFFF 0%, var(--bg-subtle) 100%);
@@ -223,6 +225,17 @@
       border-color: var(--primary);
       background: var(--bg-hover);
       transform: translateY(-1px);
+    }
+
+    .native-file-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 5;
+      font-size: 16px;
     }
 
     .dropzone-icon {
@@ -248,6 +261,20 @@
       font-size: 0.9rem;
       color: var(--text-secondary);
       max-width: 560px;
+    }
+
+    .dropzone-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(14, 165, 233, 0.25);
     }
 
     .format-pills {
@@ -393,6 +420,7 @@
       cursor: pointer;
       transition: all 0.15s ease;
       white-space: nowrap;
+      text-decoration: none;
     }
 
     .btn:disabled {
@@ -765,7 +793,8 @@
 
     <!-- Upload Area -->
     <section class="card">
-      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Selecionar ou arrastar arquivos para conversão">
+      <div id="dropzone" class="dropzone" aria-label="Selecionar ou arrastar arquivos para conversão">
+        <input type="file" id="fileInput" class="native-file-overlay" multiple aria-label="Escolher arquivos ou fotos do dispositivo" />
         <div class="dropzone-icon">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -775,6 +804,14 @@
         </div>
         <h2>Arraste seus arquivos aqui ou toque para selecionar</h2>
         <p>Sem limite de quantidade. Processe dezenas ou centenas de arquivos diretamente na memória do seu dispositivo, sem enviar nada para servidores.</p>
+        <div class="dropzone-cta">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          Escolher Arquivos ou Fotos
+        </div>
         <div class="format-pills">
           <span class="pill">PNG</span>
           <span class="pill">JPG</span>
@@ -793,7 +830,6 @@
           <span class="pill">HTML</span>
           <span class="pill">PDF</span>
         </div>
-        <input type="file" id="fileInput" multiple hidden />
       </div>
     </section>
 
@@ -864,9 +900,9 @@
           <input type="checkbox" id="mergeImagesPdf" />
           Unificar todas as imagens da fila em um único arquivo PDF
         </label>
-        <button type="button" id="btnAddMore" class="btn btn-outline btn-sm">
+        <label for="fileInput" id="btnAddMore" class="btn btn-outline btn-sm">
           + Adicionar mais arquivos
-        </button>
+        </label>
       </div>
     </section>
 
@@ -976,7 +1012,6 @@
       // DOM Elements
       const dropzone = document.getElementById("dropzone");
       const fileInput = document.getElementById("fileInput");
-      const btnAddMore = document.getElementById("btnAddMore");
       const batchImageFormat = document.getElementById("batchImageFormat");
       const batchDocFormat = document.getElementById("batchDocFormat");
       const qualityRange = document.getElementById("qualityRange");
@@ -1061,15 +1096,44 @@
           .replace(/"/g, "&quot;");
       }
 
+      function generateId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        return String(Date.now()) + "_" + Math.random().toString(36).slice(2);
+      }
+
+      // Extract files safely from both FileList and DataTransferItemList
+      function extractDroppedFiles(dataTransfer) {
+        if (!dataTransfer) return [];
+        const collected = [];
+        if (dataTransfer.items && dataTransfer.items.length > 0) {
+          for (let i = 0; i < dataTransfer.items.length; i++) {
+            const item = dataTransfer.items[i];
+            if (item.kind === "file") {
+              const f = item.getAsFile();
+              if (f) collected.push(f);
+            }
+          }
+        }
+        if (collected.length === 0 && dataTransfer.files && dataTransfer.files.length > 0) {
+          for (let i = 0; i < dataTransfer.files.length; i++) {
+            collected.push(dataTransfer.files[i]);
+          }
+        }
+        return collected;
+      }
+
       // Add files to queue
       function addFiles(files) {
         if (!files || files.length === 0) return;
-        for (const file of files) {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
           const ext = getExtension(file.name) || "bin";
           const category = detectCategory(file);
           const targetFormat = getDefaultTarget(category, ext);
           queue.push({
-            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+            id: generateId(),
             file: file,
             name: file.name,
             baseName: getBaseName(file.name),
@@ -1164,36 +1228,36 @@
         });
       }
 
-      // Event Listeners: Upload
-      dropzone.addEventListener("click", () => fileInput.click());
-      dropzone.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          fileInput.click();
-        }
-      });
-      btnAddMore.addEventListener("click", () => fileInput.click());
-
+      // Event Listeners: Native File Input & Global/Zone Drag & Drop
       fileInput.addEventListener("change", (e) => {
-        addFiles(e.target.files);
-        fileInput.value = "";
-      });
-
-      dropzone.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        dropzone.classList.add("drag-over");
-      });
-
-      dropzone.addEventListener("dragleave", () => {
-        dropzone.classList.remove("drag-over");
-      });
-
-      dropzone.addEventListener("drop", (e) => {
-        e.preventDefault();
-        dropzone.classList.remove("drag-over");
-        if (e.dataTransfer && e.dataTransfer.files) {
-          addFiles(e.dataTransfer.files);
+        if (e.target.files && e.target.files.length > 0) {
+          addFiles(e.target.files);
+          fileInput.value = "";
         }
+      });
+
+      ["dragenter", "dragover"].forEach((evtName) => {
+        document.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add("drag-over");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evtName) => {
+        document.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (evtName === "drop") {
+            dropzone.classList.remove("drag-over");
+            const dropped = extractDroppedFiles(e.dataTransfer);
+            if (dropped.length > 0) {
+              addFiles(dropped);
+            }
+          } else if (!e.relatedTarget) {
+            dropzone.classList.remove("drag-over");
+          }
+        });
       });
 
       // Batch format selectors
