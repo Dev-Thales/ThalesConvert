@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta name="theme-color" content="#0EA5E9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -55,6 +56,17 @@
       flex-direction: column;
     }
 
+    /* Accessible visually-hidden file input (never display:none so mobile/WebView always allows opening) */
+    .sr-file-input {
+      position: fixed;
+      top: -100px;
+      left: -100px;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+    }
+
     /* Header */
     header {
       background-color: var(--bg-card);
@@ -99,10 +111,23 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .brand-title span {
       color: var(--primary);
+    }
+
+    .version-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+      color: var(--primary-hover);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 999px;
     }
 
     .brand-subtitle {
@@ -164,6 +189,25 @@
       gap: 20px;
     }
 
+    /* Toast feedback */
+    .toast-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--success-bg);
+      border: 1px solid #6EE7B7;
+      color: var(--success);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .toast-notice.visible {
+      display: flex;
+    }
+
     /* Diagnostic Banner */
     .libs-banner {
       display: none;
@@ -203,14 +247,12 @@
       padding: 22px;
     }
 
-    /* Upload Zone with native transparent file input overlay */
+    /* Upload Zone as native <label for="fileInput"> */
     .dropzone {
-      position: relative;
-      overflow: hidden;
       border: 2px dashed var(--border-strong);
       border-radius: var(--radius-lg);
       background: linear-gradient(180deg, #FFFFFF 0%, var(--bg-subtle) 100%);
-      padding: 40px 20px;
+      padding: 36px 20px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -218,6 +260,7 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
+      user-select: none;
     }
 
     .dropzone:hover,
@@ -225,17 +268,6 @@
       border-color: var(--primary);
       background: var(--bg-hover);
       transform: translateY(-1px);
-    }
-
-    .native-file-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-      z-index: 5;
-      font-size: 16px;
     }
 
     .dropzone-icon {
@@ -268,13 +300,18 @@
       align-items: center;
       gap: 8px;
       margin-top: 4px;
-      padding: 10px 20px;
+      padding: 11px 22px;
       border-radius: 999px;
       background-color: var(--primary);
       color: #FFFFFF;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
       box-shadow: 0 3px 10px rgba(14, 165, 233, 0.25);
+      transition: background-color 0.15s ease;
+    }
+
+    .dropzone:hover .dropzone-cta {
+      background-color: var(--primary-hover);
     }
 
     .format-pills {
@@ -742,6 +779,9 @@
 </head>
 <body>
 
+  <!-- Native accessible file input linked via label -->
+  <input type="file" id="fileInput" class="sr-file-input" multiple />
+
   <!-- Header -->
   <header>
     <div class="header-inner">
@@ -754,7 +794,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">Thales<span>Convert</span></div>
+          <div class="brand-title">Thales<span>Convert</span> <span class="version-tag">v3.0</span></div>
           <div class="brand-subtitle">Conversor ilimitado em lote — Imagens, Dados e Documentos</div>
         </div>
       </div>
@@ -778,6 +818,11 @@
   </header>
 
   <main>
+    <!-- Toast Feedback -->
+    <div id="toastNotice" class="toast-notice" role="status" aria-live="polite">
+      <span id="toastText"></span>
+    </div>
+
     <!-- Diagnostic Banner for Local Libraries -->
     <div id="libsBanner" class="libs-banner" role="alert">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;">
@@ -793,8 +838,7 @@
 
     <!-- Upload Area -->
     <section class="card">
-      <div id="dropzone" class="dropzone" aria-label="Selecionar ou arrastar arquivos para conversão">
-        <input type="file" id="fileInput" class="native-file-overlay" multiple aria-label="Escolher arquivos ou fotos do dispositivo" />
+      <label for="fileInput" id="dropzone" class="dropzone" role="button" tabindex="0">
         <div class="dropzone-icon">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -803,15 +847,15 @@
           </svg>
         </div>
         <h2>Arraste seus arquivos aqui ou toque para selecionar</h2>
-        <p>Sem limite de quantidade. Processe dezenas ou centenas de arquivos diretamente na memória do seu dispositivo, sem enviar nada para servidores.</p>
-        <div class="dropzone-cta">
+        <p>Sem limite de quantidade. Você também pode colar imagens (Ctrl+V) direto na página. Tudo é processado na memória do dispositivo.</p>
+        <span class="dropzone-cta">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="17 8 12 3 7 8"/>
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
           Escolher Arquivos ou Fotos
-        </div>
+        </span>
         <div class="format-pills">
           <span class="pill">PNG</span>
           <span class="pill">JPG</span>
@@ -830,7 +874,7 @@
           <span class="pill">HTML</span>
           <span class="pill">PDF</span>
         </div>
-      </div>
+      </label>
     </section>
 
     <!-- Batch Controls -->
@@ -907,7 +951,7 @@
     </section>
 
     <!-- Queue & Actions -->
-    <section class="card">
+    <section class="card" id="queueCard">
       <div class="queue-toolbar">
         <div class="queue-count" id="queueCount">Fila de Conversão (0 arquivos)</div>
         <div class="queue-actions">
@@ -951,7 +995,7 @@
   </main>
 
   <footer>
-    <strong>ThalesConvert</strong> — Conversão rápida, privada e ilimitada direto no seu navegador.
+    <strong>ThalesConvert v3.0</strong> — Conversão rápida, privada e ilimitada direto no seu navegador.
   </footer>
 
   <!-- Local Libraries (No external CDNs) -->
@@ -963,10 +1007,20 @@
     (function () {
       "use strict";
 
-      // PWA Service Worker & Install Prompt
+      // PWA Service Worker & Auto-reload when updated
       if ("serviceWorker" in navigator) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("./sw.js").catch(() => {});
+          navigator.serviceWorker.register("./sw.js").then((reg) => {
+            reg.update().catch(() => {});
+          }).catch(() => {});
         });
       }
 
@@ -1001,17 +1055,20 @@
       // State
       const queue = [];
       let mergedPdfBlob = null;
+      const recentSignatures = new Map();
 
       // Supported formats by category
       const IMAGE_EXTS = ["png", "jpg", "jpeg", "webp", "bmp", "gif", "svg", "avif", "ico"];
-      const DOC_EXTS = ["json", "csv", "xlsx", "xls", "xml", "txt", "md", "markdown", "html", "htm"];
-
       const IMAGE_OUTPUTS = ["png", "jpg", "webp", "bmp", "ico", "pdf"];
       const DOC_OUTPUTS = ["json", "csv", "xlsx", "xml", "txt", "md", "html", "pdf"];
 
       // DOM Elements
       const dropzone = document.getElementById("dropzone");
       const fileInput = document.getElementById("fileInput");
+      const toastNotice = document.getElementById("toastNotice");
+      const toastText = document.getElementById("toastText");
+      const queueCard = document.getElementById("queueCard");
+
       const batchImageFormat = document.getElementById("batchImageFormat");
       const batchDocFormat = document.getElementById("batchDocFormat");
       const qualityRange = document.getElementById("qualityRange");
@@ -1048,9 +1105,19 @@
       }
       checkLocalLibraries();
 
+      let toastTimer = null;
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toastNotice.classList.add("visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastNotice.classList.remove("visible");
+        }, 4000);
+      }
+
       // Utilities
       function formatBytes(bytes) {
-        if (bytes === 0) return "0 B";
+        if (!bytes || bytes === 0) return "0 B";
         const k = 1024;
         const sizes = ["B", "KB", "MB", "GB"];
         const i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -1107,7 +1174,11 @@
       function extractDroppedFiles(dataTransfer) {
         if (!dataTransfer) return [];
         const collected = [];
-        if (dataTransfer.items && dataTransfer.items.length > 0) {
+        if (dataTransfer.files && dataTransfer.files.length > 0) {
+          for (let i = 0; i < dataTransfer.files.length; i++) {
+            collected.push(dataTransfer.files[i]);
+          }
+        } else if (dataTransfer.items && dataTransfer.items.length > 0) {
           for (let i = 0; i < dataTransfer.items.length; i++) {
             const item = dataTransfer.items[i];
             if (item.kind === "file") {
@@ -1116,29 +1187,38 @@
             }
           }
         }
-        if (collected.length === 0 && dataTransfer.files && dataTransfer.files.length > 0) {
-          for (let i = 0; i < dataTransfer.files.length; i++) {
-            collected.push(dataTransfer.files[i]);
-          }
-        }
         return collected;
       }
 
-      // Add files to queue
-      function addFiles(files) {
-        if (!files || files.length === 0) return;
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const ext = getExtension(file.name) || "bin";
+      // Add files to queue with snapshot copy and deduplication window
+      function addFiles(fileListLike) {
+        const snapshot = Array.from(fileListLike || []);
+        if (snapshot.length === 0) return;
+
+        const now = Date.now();
+        let addedCount = 0;
+
+        for (let i = 0; i < snapshot.length; i++) {
+          const file = snapshot[i];
+          const sig = `${file.name}_${file.size}_${file.lastModified}`;
+          const lastSeen = recentSignatures.get(sig);
+          if (lastSeen && now - lastSeen < 600) {
+            continue;
+          }
+          recentSignatures.set(sig, now);
+
+          const safeName = file.name || `arquivo_${Date.now()}.png`;
+          const ext = getExtension(safeName) || "png";
           const category = detectCategory(file);
           const targetFormat = getDefaultTarget(category, ext);
+
           queue.push({
             id: generateId(),
             file: file,
-            name: file.name,
-            baseName: getBaseName(file.name),
+            name: safeName,
+            baseName: getBaseName(safeName),
             sourceExt: ext,
-            size: file.size,
+            size: file.size || 0,
             category: category,
             targetFormat: targetFormat,
             status: "pending",
@@ -1146,8 +1226,20 @@
             outputBlob: null,
             outputName: ""
           });
+          addedCount++;
         }
-        renderQueue();
+
+        if (addedCount > 0) {
+          renderQueue();
+          showToast(
+            addedCount === 1
+              ? `1 arquivo adicionado à fila (${queue.length} no total).`
+              : `${addedCount} arquivos adicionados à fila (${queue.length} no total).`
+          );
+          if (window.innerWidth <= 768 && queueCard) {
+            queueCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }
       }
 
       // Render Queue
@@ -1228,36 +1320,62 @@
         });
       }
 
-      // Event Listeners: Native File Input & Global/Zone Drag & Drop
-      fileInput.addEventListener("change", (e) => {
-        if (e.target.files && e.target.files.length > 0) {
-          addFiles(e.target.files);
-          fileInput.value = "";
+      // Handle file input selection across all mobile and desktop browsers
+      function handleInputSelection(e) {
+        const inputEl = e.target;
+        if (inputEl && inputEl.files && inputEl.files.length > 0) {
+          const picked = Array.from(inputEl.files);
+          addFiles(picked);
+          setTimeout(() => {
+            try {
+              inputEl.value = "";
+            } catch (_) {}
+          }, 150);
+        }
+      }
+
+      fileInput.addEventListener("change", handleInputSelection);
+      fileInput.addEventListener("input", handleInputSelection);
+
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fileInput.click();
         }
       });
 
+      // Paste support (Ctrl+V screenshots/images)
+      document.addEventListener("paste", (e) => {
+        if (e.clipboardData && e.clipboardData.files && e.clipboardData.files.length > 0) {
+          addFiles(e.clipboardData.files);
+        }
+      });
+
+      // Global Drag & Drop
       ["dragenter", "dragover"].forEach((evtName) => {
-        document.addEventListener(evtName, (e) => {
+        window.addEventListener(evtName, (e) => {
           e.preventDefault();
           e.stopPropagation();
           dropzone.classList.add("drag-over");
         });
       });
 
-      ["dragleave", "drop"].forEach((evtName) => {
-        document.addEventListener(evtName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (evtName === "drop") {
-            dropzone.classList.remove("drag-over");
-            const dropped = extractDroppedFiles(e.dataTransfer);
-            if (dropped.length > 0) {
-              addFiles(dropped);
-            }
-          } else if (!e.relatedTarget) {
-            dropzone.classList.remove("drag-over");
-          }
-        });
+      window.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.relatedTarget) {
+          dropzone.classList.remove("drag-over");
+        }
+      });
+
+      window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove("drag-over");
+        const dropped = extractDroppedFiles(e.dataTransfer);
+        if (dropped.length > 0) {
+          addFiles(dropped);
+        }
       });
 
       // Batch format selectors

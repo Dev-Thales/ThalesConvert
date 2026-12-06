@@ -1,4 +1,4 @@
-const CACHE_NAME = "thalesconvert-pwa-v2";
+const CACHE_NAME = "thalesconvert-pwa-v3";
 
 const CORE_ASSETS = [
   "./",
@@ -49,7 +49,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
-  // Network-first for HTML pages so GitHub Pages updates load immediately
   if (event.request.mode === "navigate" || event.request.destination === "document") {
     event.respondWith(
       fetch(event.request)
@@ -65,7 +64,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static assets and local libraries
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
