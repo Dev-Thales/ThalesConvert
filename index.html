@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="minimal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta name="theme-color" content="#0EA5E9" />
+  <meta name="theme-color" id="metaThemeColor" content="#0052CC" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -13,29 +13,121 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>ThalesConvert — Conversor Ilimitado de Arquivos e Imagens</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("thalesconvert-theme");
+        var valid = ["minimal", "rose", "dark"];
+        var theme = valid.indexOf(saved) !== -1 ? saved : "minimal";
+        document.documentElement.setAttribute("data-theme", theme);
+        var colors = { minimal: "#0052CC", rose: "#C13584", dark: "#101622" };
+        var meta = document.getElementById("metaThemeColor");
+        if (meta && colors[theme]) meta.setAttribute("content", colors[theme]);
+      } catch (e) {}
+    })();
+  </script>
   <style>
+    /* ==========================================================
+       TEMA 1 (PADRÃO): PRODUTIVIDADE MINIMAL (MODO CLARO CLEAN)
+       ========================================================== */
+    :root,
+    [data-theme="minimal"] {
+      color-scheme: light;
+      --background: #FFFFFF;
+      --surface: #F4F5F7;
+      --surface-elevated: #FFFFFF;
+      --surface-hover: #EBECF0;
+      --primary: #0052CC;
+      --primary-hover: #0747A6;
+      --primary-soft: rgba(0, 82, 204, 0.10);
+      --on-primary: #FFFFFF;
+      --accent: #36B37E;
+      --accent-soft: rgba(54, 179, 126, 0.14);
+      --on-accent: #FFFFFF;
+      --text: #172B4D;
+      --text-secondary: #42526E;
+      --text-muted: #6B778C;
+      --border: #DFE1E6;
+      --border-strong: #B3BAC5;
+      --success: #16A34A;
+      --success-bg: rgba(22, 163, 74, 0.12);
+      --warning: #D97706;
+      --warning-bg: rgba(217, 119, 6, 0.12);
+      --error: #DC2626;
+      --error-bg: rgba(220, 38, 38, 0.12);
+      --info: #2563EB;
+      --info-bg: rgba(37, 99, 235, 0.12);
+      --shadow-sm: 0 2px 8px rgba(23, 43, 77, 0.06);
+      --shadow-md: 0 8px 24px rgba(23, 43, 77, 0.10);
+    }
+
+    /* ==========================================================
+       TEMA 2: SOCIAL ROSA E ROXO (FEMININO)
+       ========================================================== */
+    [data-theme="rose"] {
+      color-scheme: light;
+      --background: #FFF0F6;
+      --surface: #FBDDEA;
+      --surface-elevated: #FFFFFF;
+      --surface-hover: #F7CDE0;
+      --primary: #C13584;
+      --primary-hover: #9E266A;
+      --primary-soft: rgba(193, 53, 132, 0.12);
+      --on-primary: #FFFFFF;
+      --accent: #FF6FA5;
+      --accent-soft: rgba(255, 111, 165, 0.16);
+      --on-accent: #FFFFFF;
+      --text: #1C1530;
+      --text-secondary: #4A3B63;
+      --text-muted: #6E5D87;
+      --border: #F5C2D7;
+      --border-strong: #E896B8;
+      --success: #16A34A;
+      --success-bg: rgba(22, 163, 74, 0.12);
+      --warning: #D97706;
+      --warning-bg: rgba(217, 119, 6, 0.12);
+      --error: #DC2626;
+      --error-bg: rgba(220, 38, 38, 0.12);
+      --info: #2563EB;
+      --info-bg: rgba(37, 99, 235, 0.12);
+      --shadow-sm: 0 2px 8px rgba(193, 53, 132, 0.08);
+      --shadow-md: 0 8px 24px rgba(193, 53, 132, 0.14);
+    }
+
+    /* ==========================================================
+       TEMA 3: FINTECH AZUL E VERDE (MODO DARK)
+       ========================================================== */
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --background: #101622;
+      --surface: #1C2434;
+      --surface-elevated: #161E2E;
+      --surface-hover: #253045;
+      --primary: #659FFF;
+      --primary-hover: #85B4FF;
+      --primary-soft: rgba(101, 159, 255, 0.16);
+      --on-primary: #0B1320;
+      --accent: #42C090;
+      --accent-soft: rgba(66, 192, 144, 0.16);
+      --on-accent: #0B1320;
+      --text: #DCEFFF;
+      --text-secondary: #A9C4E0;
+      --text-muted: #7C96B3;
+      --border: #28344B;
+      --border-strong: #3B4C6B;
+      --success: #4ADE80;
+      --success-bg: rgba(74, 222, 128, 0.14);
+      --warning: #FBBF24;
+      --warning-bg: rgba(251, 191, 36, 0.14);
+      --error: #F87171;
+      --error-bg: rgba(248, 113, 113, 0.14);
+      --info: #60A5FA;
+      --info-bg: rgba(96, 165, 250, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.48);
+    }
+
     :root {
-      --bg-page: #F4F9FF;
-      --bg-card: #FFFFFF;
-      --bg-subtle: #EBF5FF;
-      --bg-hover: #E0F2FE;
-      --primary: #0EA5E9;
-      --primary-hover: #0284C7;
-      --primary-light: #38BDF8;
-      --primary-soft: #E0F2FE;
-      --border: #BAE6FD;
-      --border-strong: #7DD3FC;
-      --text-main: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #64748B;
-      --success: #059669;
-      --success-bg: #D1FAE5;
-      --warning: #B45309;
-      --warning-bg: #FEF3C7;
-      --danger: #DC2626;
-      --danger-bg: #FEE2E2;
-      --shadow-sm: 0 2px 8px rgba(14, 165, 233, 0.07);
-      --shadow-md: 0 8px 24px rgba(14, 165, 233, 0.11);
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 8px;
@@ -49,12 +141,13 @@
 
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
+      background-color: var(--background);
+      color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     /* Accessible visually-hidden file input */
@@ -70,12 +163,13 @@
 
     /* Header */
     header {
-      background-color: var(--bg-card);
+      background-color: var(--surface-elevated);
       border-bottom: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
       position: sticky;
       top: 0;
       z-index: 20;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
     }
 
     .header-inner {
@@ -86,6 +180,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -98,12 +193,12 @@
       width: 42px;
       height: 42px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      background: linear-gradient(135deg, var(--primary), var(--accent));
       display: flex;
       align-items: center;
       justify-content: center;
       color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+      box-shadow: var(--shadow-sm);
       flex-shrink: 0;
     }
 
@@ -111,7 +206,7 @@
       font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--text-main);
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -124,10 +219,10 @@
     .version-tag {
       font-size: 0.7rem;
       font-weight: 700;
-      background-color: var(--bg-subtle);
-      color: var(--primary-hover);
-      border: 1px solid var(--border);
-      padding: 1px 7px;
+      background-color: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 1px 8px;
       border-radius: 999px;
     }
 
@@ -143,39 +238,102 @@
       flex-wrap: wrap;
     }
 
+    /* Theme Switcher */
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      color: var(--text);
+      background-color: var(--surface-hover);
+    }
+
+    .theme-btn.active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .theme-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .theme-dot-minimal {
+      background: linear-gradient(135deg, #0052CC 50%, #36B37E 50%);
+    }
+
+    .theme-dot-rose {
+      background: linear-gradient(135deg, #C13584 50%, #FF6FA5 50%);
+    }
+
+    .theme-dot-dark {
+      background: linear-gradient(135deg, #101622 45%, #659FFF 55%);
+    }
+
     .privacy-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background-color: var(--primary-soft);
-      color: var(--primary-hover);
+      background-color: var(--accent-soft);
+      color: var(--text);
       border: 1px solid var(--border);
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       white-space: nowrap;
+    }
+
+    .privacy-badge svg {
+      color: var(--accent);
     }
 
     .btn-install {
       display: none;
       align-items: center;
       gap: 6px;
-      background-color: var(--primary);
-      color: #FFFFFF;
+      background-color: var(--accent);
+      color: var(--on-accent);
       border: none;
       padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
-      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.25);
-      transition: background-color 0.15s ease;
+      box-shadow: var(--shadow-sm);
+      transition: opacity 0.15s ease;
     }
 
     .btn-install:hover {
-      background-color: var(--primary-hover);
+      opacity: 0.9;
     }
 
     /* Main Container */
@@ -197,7 +355,7 @@
       justify-content: space-between;
       gap: 10px;
       background-color: var(--success-bg);
-      border: 1px solid #6EE7B7;
+      border: 1px solid var(--success);
       color: var(--success);
       border-radius: var(--radius-md);
       padding: 12px 16px;
@@ -213,7 +371,7 @@
     .libs-banner {
       display: none;
       background-color: var(--warning-bg);
-      border: 1px solid #FCD34D;
+      border: 1px solid var(--warning);
       color: var(--warning);
       border-radius: var(--radius-md);
       padding: 14px 18px;
@@ -232,7 +390,8 @@
     }
 
     .libs-banner code {
-      background: rgba(255, 255, 255, 0.75);
+      background: var(--surface);
+      color: var(--text);
       padding: 1px 5px;
       border-radius: 4px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -241,18 +400,19 @@
 
     /* Card */
     .card {
-      background-color: var(--bg-card);
+      background-color: var(--surface-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
       padding: 22px;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
     }
 
     /* Upload Zone */
     .dropzone {
       border: 2px dashed var(--border-strong);
       border-radius: var(--radius-lg);
-      background: linear-gradient(180deg, #FFFFFF 0%, var(--bg-subtle) 100%);
+      background: linear-gradient(180deg, var(--surface-elevated) 0%, var(--surface) 100%);
       padding: 36px 20px;
       text-align: center;
       cursor: pointer;
@@ -267,7 +427,7 @@
     .dropzone:hover,
     .dropzone.drag-over {
       border-color: var(--primary);
-      background: var(--bg-hover);
+      background: var(--surface-hover);
       transform: translateY(-1px);
     }
 
@@ -275,7 +435,7 @@
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      background-color: var(--bg-card);
+      background-color: var(--surface-elevated);
       border: 1px solid var(--border);
       color: var(--primary);
       display: flex;
@@ -287,7 +447,7 @@
     .dropzone h2 {
       font-size: 1.15rem;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--text);
     }
 
     .dropzone p {
@@ -304,10 +464,10 @@
       padding: 11px 22px;
       border-radius: 999px;
       background-color: var(--primary);
-      color: #FFFFFF;
+      color: var(--on-primary);
       font-size: 0.92rem;
       font-weight: 700;
-      box-shadow: 0 3px 10px rgba(14, 165, 233, 0.25);
+      box-shadow: var(--shadow-sm);
       transition: background-color 0.15s ease;
     }
 
@@ -324,9 +484,9 @@
     }
 
     .pill {
-      background-color: var(--bg-card);
+      background-color: var(--surface-elevated);
       border: 1px solid var(--border);
-      color: var(--primary-hover);
+      color: var(--primary);
       font-size: 0.74rem;
       font-weight: 700;
       padding: 3px 9px;
@@ -342,16 +502,20 @@
       gap: 10px;
       margin-bottom: 16px;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
     }
 
     .controls-title {
       font-size: 1rem;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .controls-title svg {
+      color: var(--primary);
     }
 
     .controls-grid {
@@ -379,18 +543,18 @@
       padding: 9px 12px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      background-color: var(--bg-card);
-      color: var(--text-main);
+      background-color: var(--surface);
+      color: var(--text);
       font-size: 0.9rem;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.22s ease;
     }
 
     select:focus,
     input[type="number"]:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+      box-shadow: 0 0 0 3px var(--primary-soft);
     }
 
     .range-wrap {
@@ -409,7 +573,7 @@
     .range-val {
       font-size: 0.85rem;
       font-weight: 700;
-      color: var(--primary-hover);
+      color: var(--primary);
       min-width: 40px;
       text-align: right;
     }
@@ -417,7 +581,7 @@
     .checkbox-row {
       margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px solid var(--bg-subtle);
+      border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -431,7 +595,7 @@
       gap: 8px;
       font-size: 0.88rem;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--text);
       cursor: pointer;
       user-select: none;
     }
@@ -462,14 +626,14 @@
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.48;
       cursor: not-allowed;
     }
 
     .btn-primary {
       background-color: var(--primary);
-      color: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.25);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-sm);
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -477,25 +641,25 @@
     }
 
     .btn-secondary {
-      background-color: var(--primary-soft);
-      color: var(--primary-hover);
-      border-color: var(--border);
+      background-color: var(--accent-soft);
+      color: var(--text);
+      border-color: var(--accent);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background-color: var(--bg-hover);
-      border-color: var(--border-strong);
+      background-color: var(--accent);
+      color: var(--on-accent);
     }
 
     .btn-outline {
-      background-color: var(--bg-card);
+      background-color: var(--surface);
       color: var(--text-secondary);
       border-color: var(--border);
     }
 
     .btn-outline:hover:not(:disabled) {
-      background-color: var(--bg-subtle);
-      color: var(--text-main);
+      background-color: var(--surface-hover);
+      color: var(--text);
     }
 
     .btn-danger-ghost {
@@ -505,8 +669,8 @@
     }
 
     .btn-danger-ghost:hover:not(:disabled) {
-      background-color: var(--danger-bg);
-      color: var(--danger);
+      background-color: var(--error-bg);
+      color: var(--error);
     }
 
     .btn-sm {
@@ -521,7 +685,7 @@
       gap: 8px;
       margin-bottom: 16px;
       padding: 14px;
-      background-color: var(--bg-subtle);
+      background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
     }
@@ -535,13 +699,13 @@
       justify-content: space-between;
       font-size: 0.84rem;
       font-weight: 600;
-      color: var(--primary-hover);
+      color: var(--primary);
     }
 
     .progress-track {
       width: 100%;
       height: 10px;
-      background-color: #FFFFFF;
+      background-color: var(--background);
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -550,7 +714,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--primary-light), var(--primary));
+      background: linear-gradient(90deg, var(--primary), var(--accent));
       transition: width 0.2s ease;
     }
 
@@ -567,7 +731,7 @@
     .queue-count {
       font-size: 0.95rem;
       font-weight: 700;
-      color: var(--text-main);
+      color: var(--text);
     }
 
     .queue-actions {
@@ -581,9 +745,9 @@
       padding: 32px 16px;
       color: var(--text-muted);
       font-size: 0.92rem;
-      background-color: var(--bg-subtle);
+      background-color: var(--surface);
       border-radius: var(--radius-md);
-      border: 1px dashed var(--border);
+      border: 1px dashed var(--border-strong);
     }
 
     .file-list {
@@ -600,12 +764,12 @@
       padding: 12px 14px;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      background-color: #FFFFFF;
-      transition: border-color 0.15s ease;
+      background-color: var(--surface);
+      transition: border-color 0.15s ease, background-color 0.22s ease;
     }
 
     .file-item:hover {
-      border-color: var(--border-strong);
+      border-color: var(--primary);
     }
 
     .file-info {
@@ -621,7 +785,8 @@
       height: 40px;
       border-radius: 10px;
       background-color: var(--primary-soft);
-      color: var(--primary-hover);
+      color: var(--primary);
+      border: 1px solid var(--border);
       font-size: 0.72rem;
       font-weight: 800;
       display: flex;
@@ -639,7 +804,7 @@
     .file-name {
       font-size: 0.92rem;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -666,6 +831,7 @@
       padding: 6px 10px;
       font-size: 0.84rem;
       font-weight: 600;
+      background-color: var(--surface-elevated);
     }
 
     .status-badge {
@@ -677,13 +843,14 @@
     }
 
     .status-pending {
-      background-color: var(--bg-subtle);
+      background-color: var(--surface-elevated);
       color: var(--text-secondary);
+      border: 1px solid var(--border);
     }
 
     .status-processing {
-      background-color: var(--primary-soft);
-      color: var(--primary-hover);
+      background-color: var(--info-bg);
+      color: var(--info);
     }
 
     .status-done {
@@ -692,22 +859,23 @@
     }
 
     .status-error {
-      background-color: var(--danger-bg);
-      color: var(--danger);
+      background-color: var(--error-bg);
+      color: var(--error);
     }
 
     /* Footer */
     footer {
-      background-color: var(--bg-card);
+      background-color: var(--surface-elevated);
       border-top: 1px solid var(--border);
       padding: 18px 20px;
       text-align: center;
       font-size: 0.84rem;
       color: var(--text-muted);
+      transition: background-color 0.22s ease, border-color 0.22s ease;
     }
 
     footer strong {
-      color: var(--primary-hover);
+      color: var(--primary);
     }
 
     /* Tablet Breakpoint (600px - 900px) */
@@ -724,8 +892,13 @@
         align-items: flex-start;
       }
 
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
       .privacy-badge {
-        font-size: 0.75rem;
+        font-size: 0.74rem;
       }
 
       main {
@@ -768,7 +941,7 @@
         justify-content: space-between;
         flex-wrap: wrap;
         padding-top: 8px;
-        border-top: 1px solid var(--bg-subtle);
+        border-top: 1px solid var(--border);
       }
 
       .file-format-select {
@@ -795,11 +968,28 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">Thales<span>Convert</span> <span class="version-tag">v3.1</span></div>
+          <div class="brand-title">Thales<span>Convert</span> <span class="version-tag">v3.2</span></div>
           <div class="brand-subtitle">Conversor ilimitado em lote — Imagens, Dados e Documentos</div>
         </div>
       </div>
+
       <div class="header-right">
+        <!-- Theme Selector -->
+        <div class="theme-switcher" role="group" aria-label="Selecionar tema de cores">
+          <button type="button" class="theme-btn active" data-theme-choice="minimal" title="Produtividade Minimal (Claro Clean)">
+            <span class="theme-dot theme-dot-minimal" aria-hidden="true"></span>
+            Claro
+          </button>
+          <button type="button" class="theme-btn" data-theme-choice="rose" title="Social Rosa e Roxo">
+            <span class="theme-dot theme-dot-rose" aria-hidden="true"></span>
+            Rosa
+          </button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" title="Fintech Azul e Verde (Modo Dark)">
+            <span class="theme-dot theme-dot-dark" aria-hidden="true"></span>
+            Dark
+          </button>
+        </div>
+
         <button type="button" id="btnInstallApp" class="btn-install">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -808,6 +998,7 @@
           </svg>
           Instalar App
         </button>
+
         <div class="privacy-badge">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -882,7 +1073,7 @@
     <section class="card">
       <div class="controls-header">
         <div class="controls-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="21" x2="4" y2="14"/>
             <line x1="4" y1="10" x2="4" y2="3"/>
             <line x1="12" y1="21" x2="12" y2="12"/>
@@ -996,7 +1187,7 @@
   </main>
 
   <footer>
-    <strong>ThalesConvert v3.1</strong> — Conversão rápida, privada e ilimitada direto no seu navegador.
+    <strong>ThalesConvert v3.2</strong> — Conversão rápida, privada e ilimitada direto no seu navegador.
   </footer>
 
   <!-- Local Libraries (No external CDNs) -->
@@ -1007,6 +1198,43 @@
   <script>
     (function () {
       "use strict";
+
+      // ==========================================
+      // THEME MANAGEMENT (MINIMAL / ROSE / DARK)
+      // ==========================================
+      const THEME_META_COLORS = {
+        minimal: "#0052CC",
+        rose: "#C13584",
+        dark: "#101622"
+      };
+
+      const themeButtons = document.querySelectorAll("[data-theme-choice]");
+      const metaThemeColor = document.getElementById("metaThemeColor");
+
+      function applyTheme(themeName) {
+        const chosen = THEME_META_COLORS[themeName] ? themeName : "minimal";
+        document.documentElement.setAttribute("data-theme", chosen);
+        if (metaThemeColor) {
+          metaThemeColor.setAttribute("content", THEME_META_COLORS[chosen]);
+        }
+        themeButtons.forEach((btn) => {
+          const isActive = btn.getAttribute("data-theme-choice") === chosen;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        });
+        try {
+          localStorage.setItem("thalesconvert-theme", chosen);
+        } catch (_) {}
+      }
+
+      const initialTheme = document.documentElement.getAttribute("data-theme") || "minimal";
+      applyTheme(initialTheme);
+
+      themeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyTheme(btn.getAttribute("data-theme-choice"));
+        });
+      });
 
       // PWA Service Worker & Auto-reload when updated
       if ("serviceWorker" in navigator) {
@@ -1298,7 +1526,7 @@
                   <span>${formatBytes(item.size)}</span>
                   <span>•</span>
                   <span>${item.category === "image" ? "Imagem" : "Documento/Dados"}</span>
-                  ${item.errorMsg ? `<span style="color:var(--danger);">• ${escapeHtml(item.errorMsg)}</span>` : ""}
+                  ${item.errorMsg ? `<span style="color:var(--error);">• ${escapeHtml(item.errorMsg)}</span>` : ""}
                 </div>
               </div>
             </div>
@@ -1693,7 +1921,7 @@
           return `<p>${trimmed.replace(/\n/g, "<br />")}</p>`;
         });
 
-        return `<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="UTF-8" />\n<title>Documento Convertido</title>\n<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;color:#0f172a}pre,code{background:#f1f5f9;padding:2px 6px;border-radius:4px}pre{padding:12px;overflow-x:auto}blockquote{border-left:4px solid #0ea5e9;padding-left:12px;color:#475569}</style>\n</head>\n<body>\n${lines.join("\n")}\n</body>\n</html>`;
+        return `<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="UTF-8" />\n<title>Documento Convertido</title>\n<style>body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;color:#172b4d}pre,code{background:#f4f5f7;padding:2px 6px;border-radius:4px}pre{padding:12px;overflow-x:auto}blockquote{border-left:4px solid #0052cc;padding-left:12px;color:#42526e}</style>\n</head>\n<body>\n${lines.join("\n")}\n</body>\n</html>`;
       }
 
       function stripHtmlTags(html) {
@@ -1795,7 +2023,7 @@
           const tds = headers.map(h => `<td>${escapeHtml(r[h] ?? "")}</td>`).join("");
           return `<tr>${tds}</tr>`;
         }).join("\n");
-        return `<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="UTF-8" />\n<title>Tabela Exportada</title>\n<style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bae6fd;padding:8px 12px;text-align:left}th{background:#e0f2fe;color:#0284c7}</style>\n</head>\n<body>\n<table>\n<thead><tr>${ths}</tr></thead>\n<tbody>\n${trs}\n</tbody>\n</table>\n</body>\n</html>`;
+        return `<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="UTF-8" />\n<title>Tabela Exportada</title>\n<style>body{font-family:system-ui,sans-serif;padding:24px;color:#172b4d}table{border-collapse:collapse;width:100%}th,td{border:1px solid #dfe1e6;padding:8px 12px;text-align:left}th{background:#f4f5f7;color:#0052cc}</style>\n</head>\n<body>\n<table>\n<thead><tr>${ths}</tr></thead>\n<tbody>\n${trs}\n</tbody>\n</table>\n</body>\n</html>`;
       }
 
       function textToPdfBlob(text) {
